@@ -1,6 +1,6 @@
 # Dango 🟣
 
-A local AI companion that lives inside a tiny 240×240 screen on a Raspberry Pi. It wakes up when you call its name, listens to you, thinks, and replies with a matching facial expression — all running fully offline.
+A local AI companion that lives inside a tiny 240×240 screen on a Raspberry Pi. It wakes up when you call its name, listens to you, thinks, and replies with a matching facial expression. The language model runs locally on the Pi's CPU; speech-to-text (Google STT) and the weather widget currently need an internet connection.
 
 ---
 
@@ -9,7 +9,7 @@ A local AI companion that lives inside a tiny 240×240 screen on a Raspberry Pi.
 - **Idle** — shows a glowing clock and live weather on the display
 - **Wake** — say *"Dango"* and it animates to life
 - **Listen** — captures your speech via microphone
-- **Think** — generates a reply using a local LLM (no internet needed)
+- **Think** — generates a reply using a local LLM running on the Pi's CPU (no cloud LLM)
 - **Reply** — speaks the answer out loud and shows a matching emotion on its face
 
 ---
@@ -47,12 +47,12 @@ Dango has 10 emotions rendered as animated eyes on the display:
 | Component | Technology |
 |---|---|
 | Wake word | Picovoice Porcupine |
-| Speech to text | Google STT (via SpeechRecognition) |
-| Local LLM | Ollama — qwen2.5:3b |
+| Speech to text | Google STT (via SpeechRecognition) — online |
+| Local LLM | Ollama — qwen2.5:1.5b (CPU-only) |
 | Text to speech | espeak-ng |
 | Face renderer | Pillow (PIL) |
 | Display driver | SPI via RPi.GPIO + spidev |
-| Weather | OpenWeatherMap API |
+| Weather | OpenWeatherMap API — online |
 
 ---
 
@@ -93,7 +93,7 @@ sudo apt install espeak-ng flac portaudio19-dev -y
 ### 3. Install Ollama and pull the model
 ```bash
 curl -fsSL https://ollama.com/install.sh | sh
-ollama pull qwen2.5:3b
+ollama pull qwen2.5:1.5b
 ```
 
 ### 4. Set your weather API key
@@ -160,6 +160,25 @@ ANSWERING (TTS speaks, face shows emotion)
   ↓ after 2 seconds
 IDLE
 ```
+
+---
+
+## What runs where
+
+| Part | Runs on |
+|---|---|
+| Wake word (Porcupine) | On-device |
+| Language model (qwen2.5:1.5b via Ollama) | On-device, CPU-only |
+| Emotion selection + face rendering | On-device |
+| Text-to-speech (espeak-ng / Piper) | On-device |
+| Speech-to-text (Google STT) | Cloud |
+| Weather widget (OpenWeatherMap) | Cloud |
+
+## Roadmap
+
+- Replace Google STT with an on-device recogniser (e.g. whisper.cpp or Vosk) so the full voice loop works offline
+- Switch the default TTS to Piper for more natural speech
+- Measure end-to-end latency (wake word → first spoken word) on the Pi 4
 
 ---
 

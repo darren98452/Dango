@@ -12,7 +12,7 @@ Flow:
 Requirements:
     pip install pvporcupine pyaudio speechrecognition requests numpy pillow sounddevice --break-system-packages
     sudo apt install espeak-ng flac portaudio19-dev -y
-    ollama pull qwen2.5:0.5b
+    ollama pull qwen2.5:1.5b
 """
 
 import time
